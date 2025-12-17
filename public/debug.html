@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Sanity Connection</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #0a0e27; color: white; }
+        .success { color: #4ade80; }
+        .error { color: #ef4444; }
+        pre { background: #1a1d3a; padding: 15px; border-radius: 8px; overflow: auto; }
+        .test { margin: 20px 0; padding: 15px; background: #1a1d3a; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 CineScope Debug Panel</h1>
+    <div id="results"></div>
+
+    <script>
+        const results = document.getElementById('results');
+        
+        async function runTests() {
+            // Test 1: Check Environment Variables
+            results.innerHTML += `
+                <div class="test">
+                    <h2>Test 1: Environment Variables</h2>
+                    <p>Project ID: <span class="success">9olsbsff</span></p>
+                    <p>Dataset: <span class="success">production</span></p>
+                </div>
+            `;
+
+            // Test 2: Fetch from Sanity CDN
+            try {
+                const query = encodeURIComponent('*[_type == "article"][0...5]{_id,title,industry,category,trending}');
+                const url = `https://9olsbsff.apicdn.sanity.io/v2024-01-01/data/query/production?query=${query}`;
+                
+                results.innerHTML += `
+                    <div class="test">
+                        <h2>Test 2: Fetching from Sanity CDN...</h2>
+                        <p>URL: ${url}</p>
+                    </div>
+                `;
+
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.result && data.result.length > 0) {
+                    results.innerHTML += `
+                        <div class="test">
+                            <h2 class="success">✅ SUCCESS! Found ${data.result.length} articles</h2>
+                            <pre>${JSON.stringify(data.result, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    results.innerHTML += `
+                        <div class="test">
+                            <h2 class="error">❌ No articles found</h2>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                results.innerHTML += `
+                    <div class="test">
+                        <h2 class="error">❌ ERROR: ${error.message}</h2>
+                        <p>${error.stack}</p>
+                    </div>
+                `;
+            }
+
+            // Test 3: Check main site
+            results.innerHTML += `
+                <div class="test">
+                    <h2>Test 3: Next Steps</h2>
+                    <p>If you see articles above, the API is working!</p>
+                    <p><a href="/" style="color: #d4af37;">Go to Main Site →</a></p>
+                </div>
+            `;
+        }
+
+        runTests();
+    </script>
+</body>
+</html>
+
